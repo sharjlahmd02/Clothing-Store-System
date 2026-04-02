@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Prata&display=swap');
+
+@import "tailwindcss";
+
+.font-outfit {
+  font-family: 'Outfit', sans-serif;
+}
+
+.font-prata {
+  font-family: 'Prata', serif;
+}
+
+@media print {
+  aside,
+  nav,
+  header {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  * {
+    box-shadow: none !important;
+  }
+}
