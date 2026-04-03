@@ -104,6 +104,12 @@ const orderSchema = new mongoose.Schema(
       default: 0,
     },
 
+    PaymentStatus: {
+      type: String,
+      enum: ["paid", "partial", "unpaid"],
+      default: "unpaid",
+    },
+
     /* =========================
         STATUS
     ========================= */

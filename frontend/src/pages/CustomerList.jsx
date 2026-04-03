@@ -23,6 +23,16 @@ const CustomerList = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [customerToDelete, setCustomerToDelete] = useState(null);
+  const [showCustomerModal, setShowCustomerModal] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState(null);
+
+  const [customerForm, setCustomerForm] = useState({
+    name: "",
+    phone: "",
+    address: "",
+  });
+
+  const [formError, setFormError] = useState("");
 
   const {
     data: customers = [],
@@ -36,6 +46,24 @@ const CustomerList = () => {
     },
     retry: 1,
     staleTime: 60000,
+  });
+
+  // ADD
+  const addCustomerMutation = useMutation({
+    mutationFn: (data) => api.post("/customer", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      closeModal();
+    },
+  });
+
+  // UPDATE
+  const updateCustomerMutation = useMutation({
+    mutationFn: ({ id, data }) => api.put(`/customer/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      closeModal();
+    },
   });
 
   const deleteMutation = useMutation({
@@ -91,6 +119,51 @@ const CustomerList = () => {
     );
   }
 
+  const openAddModal = () => {
+    setEditingCustomer(null);
+    setCustomerForm({ name: "", phone: "", address: "" });
+    setShowCustomerModal(true);
+  };
+
+  const openEditModal = (customer) => {
+    setEditingCustomer(customer);
+    setCustomerForm({
+      name: customer.name,
+      phone: customer.phone,
+      address: customer.address || "",
+    });
+    setShowCustomerModal(true);
+  };
+
+  const closeModal = () => {
+    setShowCustomerModal(false);
+    setEditingCustomer(null);
+    setCustomerForm({ name: "", phone: "", address: "" });
+    setFormError("");
+  };
+
+  const handleCustomerSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!customerForm.name || !customerForm.phone) {
+      setFormError("Name and Phone are required");
+      return;
+    }
+
+    try {
+      if (editingCustomer) {
+        await updateCustomerMutation.mutateAsync({
+          id: editingCustomer._id,
+          data: customerForm,
+        });
+      } else {
+        await addCustomerMutation.mutateAsync(customerForm);
+      }
+    } catch (err) {
+      setFormError(err.response?.data?.message || "Something went wrong");
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -105,7 +178,7 @@ const CustomerList = () => {
         </div>
 
         <button
-          onClick={() => navigate("/customer/new")}
+          onClick={openAddModal}
           className="inline-flex items-center px-5 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition"
         >
           <Plus className="h-4 w-4 mr-2" />
@@ -210,15 +283,13 @@ const CustomerList = () => {
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button
-                          onClick={() =>
-                            navigate(`/customer/${customer._id}/edit`)
-                          }
+                          onClick={() => openEditModal(customer)}
                           className="p-2 border border-gray-200 rounded-lg hover:bg-gray-100 transition"
                         >
                           <Edit className="h-4 w-4 text-gray-600" />
                         </button>
 
-                         <button
+                        <button
                           onClick={() =>
                             navigate(`/customer/${customer._id}/profile`)
                           }
@@ -256,6 +327,109 @@ const CustomerList = () => {
           </table>
         </div>
       </div>
+
+      {/* Add Customer Modal */}
+
+      {showCustomerModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+          <div className="bg-white w-full max-w-md rounded-2xl border border-gray-200 shadow-xl p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              {editingCustomer ? "Edit Customer" : "Add Customer"}
+            </h3>
+
+            {formError && (
+              <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg">
+                {formError}
+              </div>
+            )}
+
+            <form onSubmit={handleCustomerSubmit} className="space-y-4">
+              {/* Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Name *
+                </label>
+                <input
+                  type="text"
+                  value={customerForm.name}
+                  onChange={(e) =>
+                    setCustomerForm({ ...customerForm, name: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-300"
+                  placeholder="Enter customer name"
+                />
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Phone *
+                </label>
+                <input
+                  type="text"
+                  value={customerForm.phone}
+                  onChange={(e) =>
+                    setCustomerForm({ ...customerForm, phone: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-300"
+                  placeholder="Enter phone number"
+                />
+              </div>
+
+              {/* Address */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Address
+                </label>
+                <textarea
+                  value={customerForm.address}
+                  onChange={(e) =>
+                    setCustomerForm({
+                      ...customerForm,
+                      address: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-300"
+                  placeholder="Enter address"
+                  rows="2"
+                />
+              </div>
+
+              {/* Actions */}
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="px-4 py-2 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-100"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={
+                    addCustomerMutation.isPending ||
+                    updateCustomerMutation.isPending
+                  }
+                  className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 flex items-center disabled:opacity-50"
+                >
+                  {addCustomerMutation.isPending ||
+                  updateCustomerMutation.isPending ? (
+                    <>
+                      <div className="h-4 w-4 border-b-2 border-white rounded-full animate-spin mr-2"></div>
+                      {editingCustomer ? "Updating..." : "Creating..."}
+                    </>
+                  ) : editingCustomer ? (
+                    "Update"
+                  ) : (
+                    "Create"
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && customerToDelete && (

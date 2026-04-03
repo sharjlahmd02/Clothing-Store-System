@@ -67,13 +67,33 @@ const Order = () => {
   const filteredOrders = useMemo(() => {
     if (!orders) return [];
 
-    return orders.filter(
-      (order) =>
-        order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.orderType.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.phone.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.status.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
+    return orders.filter((order) => {
+      const term = searchTerm.toLowerCase().trim();
+
+      //  If empty → return all
+      if (!term) return true;
+
+      const isStatusSearch = ["paid", "partial", "unpaid"].includes(term);
+      const isOrderStatusSearch = [
+        "pending",
+        "completed",
+        "cancelled",
+      ].includes(term);
+
+      return (
+        order.customerName.toLowerCase().includes(term) ||
+        order.orderType.toLowerCase().includes(term) ||
+        order.phone.toLowerCase().includes(term) ||
+        //  Payment Status
+        (isStatusSearch
+          ? order.PaymentStatus.toLowerCase() === term
+          : order.PaymentStatus.toLowerCase().includes(term)) ||
+        //  Order Status
+        (isOrderStatusSearch
+          ? order.status.toLowerCase() === term
+          : order.status.toLowerCase().includes(term))
+      );
+    });
   }, [orders, searchTerm]);
 
   if (isLoading) {
@@ -192,6 +212,7 @@ const Order = () => {
                 <th className="px-6 py-3 text-left">Details</th>
                 <th className="px-6 py-3 text-left">Amount</th>
                 <th className="px-6 py-3 text-left">Status</th>
+                <th className="px-6 py-3 text-left">Payment Status</th>
                 <th className="px-6 py-3 text-left">Ordered At</th>
                 <th className="px-6 py-3 text-right">Actions</th>
               </tr>
@@ -236,15 +257,15 @@ const Order = () => {
                     {/* Amount */}
                     <td className="px-6 py-4 text-sm">
                       <p className="font-medium text-gray-900">
-                        ${order.totalAmount?.toLocaleString() || "0.00"}
+                        Rs.{order.totalAmount?.toLocaleString() || "0.00"}
                       </p>
 
                       <p className="text-xs text-gray-400">
-                        Paid: ${order.paidAmount?.toLocaleString() || "0.00"}
+                        Paid: Rs.{order.paidAmount?.toLocaleString() || "0.00"}
                       </p>
 
                       <p className="text-xs text-gray-500 font-medium">
-                        Remaining: $
+                        Remaining: Rs.
                         {order.remainingBalance?.toLocaleString() || "0.00"}
                       </p>
                     </td>
@@ -277,6 +298,22 @@ const Order = () => {
                         <option value="delivered">Delivered</option>
                         <option value="cancelled">Cancelled</option>
                       </select>
+                    </td>
+
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium capitalize
+      ${
+        order.PaymentStatus === "paid"
+          ? "bg-green-100 text-green-700"
+          : order.PaymentStatus === "partial"
+            ? "bg-yellow-100 text-yellow-700"
+            : "bg-red-100 text-red-700"
+      }
+    `}
+                      >
+                        {order.PaymentStatus}
+                      </span>
                     </td>
 
                     <td className="px-6 py-4">
@@ -320,7 +357,7 @@ const Order = () => {
                           }}
                           className="p-2 border border-gray-200 rounded-lg hover:bg-gray-100 transition"
                         >
-                         <Trash2 className="h-4 w-4 text-red-600" />
+                          <Trash2 className="h-4 w-4 text-red-600" />
                         </button>
                       </div>
                     </td>

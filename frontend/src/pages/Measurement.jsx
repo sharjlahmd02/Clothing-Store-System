@@ -11,6 +11,7 @@ import {
   Phone,
   AlertCircle,
   CheckCircle,
+  File,
 } from "lucide-react";
 import api from "../services/api";
 
@@ -105,7 +106,7 @@ const MeasurementList = () => {
 
         <button
           onClick={() => navigate("/measurement/new")}
-          className="inline-flex items-center px-5 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition"
+          className="inline-flex items-center cursor-pointer px-5 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add Measurement
@@ -179,7 +180,7 @@ const MeasurementList = () => {
               <tr>
                 <th className="px-6 py-3 text-left">Customer</th>
                 <th className="px-6 py-3 text-left">Contact</th>
-                <th className="px-6 py-3 text-left"> Measurements</th>
+                <th className="px-6 py-3 text-left">Date</th>
                 <th className="px-6 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -214,9 +215,8 @@ const MeasurementList = () => {
                     </td>
 
                     {/* Measurements */}
-                    <td className="px-6 py-4 text-gray-500 text-sm">
-                      {measurement.kameezLambai || "—"} /{" "}
-                      {measurement.shalwarLambai || "—"}
+                    <td className="px-6 py-4 text-gray-500 text-sm font-medium">
+                      {new Date(measurement.createdAt).toLocaleDateString()}
                     </td>
 
                     {/* Actions */}
@@ -226,9 +226,18 @@ const MeasurementList = () => {
                           onClick={() =>
                             navigate(`/measurement/${measurement._id}/edit`)
                           }
-                          className="p-2 border border-gray-200 rounded-lg hover:bg-gray-100 transition"
+                          className="p-2 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-100 transition"
                         >
                           <Edit className="h-4 w-4 text-gray-600" />
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            navigate(`/measurement/${measurement._id}`)
+                          }
+                          className="p-2 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-100 transition"
+                        >
+                          <File className="h-4 w-4 text-gray-600" />
                         </button>
 
                         <button
@@ -236,7 +245,7 @@ const MeasurementList = () => {
                             setMeasurementToDelete(measurement);
                             setShowDeleteModal(true);
                           }}
-                          className="p-2 border border-gray-200 rounded-lg hover:bg-gray-100 transition"
+                          className="p-2 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-100 transition"
                         >
                           <Trash2 className="h-4 w-4 text-red-600" />
                         </button>
@@ -289,7 +298,7 @@ const MeasurementList = () => {
                   setShowDeleteModal(false);
                   setMeasurementToDelete(null);
                 }}
-                className="px-4 py-2 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-100"
+                className="px-4 py-2 text-sm border border-gray-200 rounded-lg cursor-pointer text-gray-600 hover:bg-gray-100"
               >
                 Cancel
               </button>
@@ -297,7 +306,7 @@ const MeasurementList = () => {
               <button
                 onClick={handleDelete}
                 disabled={deleteMutation.isPending}
-                className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 flex items-center disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-gray-900 text-white cursor-pointer rounded-lg hover:bg-gray-800 flex items-center disabled:opacity-50"
               >
                 {deleteMutation.isPending ? (
                   <>

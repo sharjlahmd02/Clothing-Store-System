@@ -4,7 +4,6 @@ import { ToastContainer } from "react-toastify";
 
 import Dashboard from "./pages/Dashboard";
 import CustomerList from "./pages/CustomerList";
-import CustomerForm from "./pages/CustomerForm";
 import Measurement from "./pages/Measurement";
 import MeasurementForm from "./pages/MeasurementForm";
 import Order from "./pages/Order";
@@ -19,6 +18,7 @@ import Login from "./pages/auth/Login";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoutes";
+import MeasurementDetail from "./pages/MeasurementDetail";
 
 function App() {
   return (
@@ -38,11 +38,10 @@ function App() {
 
             <Route path="customer" element={<CustomerList />} />
             <Route path="customer/:id/profile" element={<CustomerProfile />} />
-            <Route path="customer/new" element={<CustomerForm />} />
-            <Route path="customer/:id/edit" element={<CustomerForm isEditing={true} />} />
 
             <Route path="measurement" element={<Measurement />} />
             <Route path="measurement/new" element={<MeasurementForm />} />
+            <Route path="measurement/:id" element={<MeasurementDetail />} />
             <Route path="measurement/:id/edit" element={<MeasurementForm isEditing={true} />} />
 
             <Route path="order" element={<Order />} />

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Payment from "../models/paymentModel.js";
 import Order from "../models/orderModel.js";
+import getPaymentStatus from "../utils/paymentStatus.js";
 
 /* =========================
     CREATE PAYMENT
@@ -79,6 +80,9 @@ export const createPayment = async (req, res) => {
   order.paidAmount += amount;
   order.remainingBalance = remainingAfter;
 
+  //  SET PAYMENT STATUS
+  order.PaymentStatus = getPaymentStatus(order.totalAmount, order.paidAmount);
+
   await order.save();
 
   res.status(201).json({
@@ -150,6 +154,9 @@ export const deletePayment = async (req, res) => {
 
     // recalculate remaining
     order.remainingBalance = order.totalAmount - order.paidAmount;
+
+    //  UPDATE STATUS AGAIN
+    order.PaymentStatus = getPaymentStatus(order.totalAmount, order.paidAmount);
 
     await order.save();
   }
